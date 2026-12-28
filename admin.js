@@ -1,70 +1,68 @@
 import {
   auth, db,
   signInWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged,
+  onAuthStateChanged, signOut,
   collection, getDocs, getDoc,
   doc, updateDoc
 } from "./firebase.js";
 
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
 
 let passengers = [];
 let scanner = null;
 let scannerRunning = false;
-let processingScan = false;
+let busy = false;
 
-function status(message, error = false) {
+function loginMessage(message, error = false) {
   $("loginStatus").textContent = message;
   $("loginStatus").style.color = error ? "#b00020" : "#176b25";
 }
 
-function scanStatus(message) {
+function scanMessage(message) {
   $("scanStatus").textContent = message;
 }
 
-async function isAdmin(user) {
-  const adminRef = doc(db, "admins", user.uid);
-  const adminSnap = await getDoc(adminRef);
-
-  return adminSnap.exists() && adminSnap.data().role === "admin";
+async function checkAdmin(user) {
+  const snapshot = await getDoc(doc(db, "admins", user.uid));
+  return snapshot.exists() && snapshot.data().role === "admin";
 }
 
-$("loginForm").addEventListener("submit", async (event) => {
+$("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
 
   try {
-    status("Login हो रहा है...");
+    loginMessage("Login हो रहा है...");
 
-    const email = $("adminEmail").value.trim();
-    const password = $("adminPassword").value;
+    const credential = await signInWithEmailAndPassword(
+      auth,
+      $("adminEmail").value.trim(),
+      $("adminPassword").value
+    );
 
-    const result = await signInWithEmailAndPassword(auth, email, password);
-
-    if (!(await isAdmin(result.user))) {
+    if (!(await checkAdmin(credential.user))) {
       await signOut(auth);
-      return status("इस अकाउंट को Admin की अनुमति नहीं है।", true);
+      return loginMessage("इस खाते को Admin अनुमति नहीं है।", true);
     }
 
-    status("Login सफल!");
+    loginMessage("Login सफल!");
   } catch (error) {
     console.error(error);
-    status("Login नहीं हुआ: " + error.message, true);
+    loginMessage("Login असफल: " + error.message, true);
   }
 });
 
-onAuthStateChanged(auth, async (user) => {
+onAuthStateChanged(auth, async user => {
   if (!user) {
     $("loginSection").classList.remove("hidden");
     $("dashboard").classList.add("hidden");
-    stopScanner();
+    await stopScanner();
     return;
   }
 
   try {
-    if (!(await isAdmin(user))) {
+    if (!(await checkAdmin(user))) {
       await signOut(auth);
-      status("आप Admin नहीं हैं।", true);
+      loginMessage("Admin अनुमति नहीं मिली।", true);
       return;
     }
 
@@ -72,10 +70,10 @@ onAuthStateChanged(auth, async (user) => {
     $("dashboard").classList.remove("hidden");
 
     await loadPassengers();
-    startScanner();
+    await startScanner();
   } catch (error) {
     console.error(error);
-    status("Admin डेटा लोड नहीं हुआ: " + error.message, true);
+    loginMessage("Dashboard नहीं खुला: " + error.message, true);
   }
 });
 
@@ -92,83 +90,73 @@ async function loadPassengers() {
     ...item.data()
   }));
 
-  renderPassengers();
+  renderTable();
+  renderManualResults();
   updateStats();
 }
 
 function updateStats() {
   $("totalCount").textContent = passengers.length;
-
   $("outCount").textContent =
-    passengers.filter(p => p.outboundBoarding === true).length;
-
+    passengers.filter(p => p.outboundBoarding).length;
   $("returnCount").textContent =
-    passengers.filter(p => p.returnBoarding === true).length;
+    passengers.filter(p => p.returnBoarding).length;
 }
 
-function renderPassengers() {
+function addCell(row, value) {
+  const td = document.createElement("td");
+  td.textContent = value ?? "";
+  row.appendChild(td);
+  return td;
+}
+
+function renderTable() {
   const body = $("passengerRows");
-  const search = $("searchInput").value.trim().toLowerCase();
+  body.replaceChildren();
 
-  body.innerHTML = "";
+  for (const p of passengers) {
+    const row = document.createElement("tr");
 
-  const filtered = passengers.filter(p =>
-    (p.name || "").toLowerCase().includes(search) ||
-    (p.phone || "").includes(search)
-  );
+    const photoCell = document.createElement("td");
 
-  for (const p of filtered) {
-    const tr = document.createElement("tr");
-
-    const nameTd = document.createElement("td");
-    nameTd.textContent = p.name || "";
-
-    const phoneTd = document.createElement("td");
-    phoneTd.textContent = p.phone || "";
-
-    const addressTd = document.createElement("td");
-    addressTd.textContent = p.address || "";
-
-    const busTd = document.createElement("td");
-    const busSelect = document.createElement("select");
-
-    ["", "Bus 1", "Bus 2", "Bus 3", "Bus 4", "Bus 5"].forEach(bus => {
-      const option = document.createElement("option");
-      option.value = bus;
-      option.textContent = bus || "बस चुनें";
-      busSelect.appendChild(option);
-    });
-
-    busSelect.value = p.busNumber || "";
-
-    const assignBtn = document.createElement("button");
-    assignBtn.textContent = "Group को बस दें";
-    assignBtn.addEventListener("click", () => assignGroupBus(p.groupId, busSelect.value));
-
-    busTd.append(busSelect, assignBtn);
-
-    const outTd = document.createElement("td");
-    outTd.textContent = p.outboundBoarding ? "हाँ" : "नहीं";
-
-    const returnTd = document.createElement("td");
-    returnTd.textContent = p.returnBoarding ? "हाँ" : "नहीं";
-
-    const photoTd = document.createElement("td");
     if (p.photoUrl) {
       const img = document.createElement("img");
       img.src = p.photoUrl;
       img.alt = "यात्री फोटो";
-      photoTd.appendChild(img);
-    } else {
-      photoTd.textContent = "नहीं";
+      photoCell.appendChild(img);
     }
 
-    tr.append(
-      nameTd, phoneTd, addressTd, busTd,
-      outTd, returnTd, photoTd
+    row.appendChild(photoCell);
+    addCell(row, p.name);
+    addCell(row, p.phone);
+    addCell(row, p.address);
+    addCell(row, p.groupId);
+
+    const busCell = document.createElement("td");
+    const select = document.createElement("select");
+
+    ["", "Bus 1", "Bus 2", "Bus 3", "Bus 4", "Bus 5"].forEach(value => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = value || "बस चुनें";
+      select.appendChild(option);
+    });
+
+    select.value = p.busNumber || "";
+
+    const button = document.createElement("button");
+    button.textContent = "पूरे Group को दें";
+    button.addEventListener("click", () =>
+      assignGroupBus(p.groupId, select.value)
     );
 
-    body.appendChild(tr);
+    busCell.append(select, button);
+    row.appendChild(busCell);
+
+    addCell(row, p.outboundBoarding ? "हाँ" : "नहीं");
+    addCell(row, p.returnBoarding ? "हाँ" : "नहीं");
+
+    body.appendChild(row);
   }
 }
 
@@ -181,12 +169,10 @@ async function assignGroupBus(groupId, busNumber) {
   if (!confirm(`इस पूरे Group को ${busNumber} देना है?`)) return;
 
   try {
-    const groupMembers = passengers.filter(p => p.groupId === groupId);
+    const members = passengers.filter(p => p.groupId === groupId);
 
-    for (const member of groupMembers) {
-      await updateDoc(doc(db, "bookings", member.id), {
-        busNumber
-      });
+    for (const p of members) {
+      await updateDoc(doc(db, "bookings", p.id), { busNumber });
     }
 
     alert("पूरे Group की बस अपडेट हो गई।");
@@ -197,68 +183,62 @@ async function assignGroupBus(groupId, busNumber) {
   }
 }
 
-$("searchInput").addEventListener("input", renderPassengers);
+async function markAttendance(id, stage) {
+  const p = passengers.find(item => item.id === id);
 
-async function markAttendance(bookingId, stage) {
-  const passenger = passengers.find(p => p.id === bookingId);
-
-  if (!passenger) {
-    scanStatus("यात्री का रिकॉर्ड नहीं मिला।");
-    return;
-  }
-
-  if (stage !== "OUTBOUND" && stage !== "RETURN") {
-    scanStatus("यह QR Code इस यात्रा के लिए सही नहीं है।");
+  if (!p) {
+    scanMessage("यात्री का रिकॉर्ड नहीं मिला।");
     return;
   }
 
   const field = stage === "OUTBOUND"
     ? "outboundBoarding"
-    : "returnBoarding";
+    : stage === "RETURN"
+      ? "returnBoarding"
+      : null;
 
-  if (passenger[field]) {
-    scanStatus(`${passenger.name}: इस Boarding की Attendance पहले हो चुकी है।`);
+  if (!field) {
+    scanMessage("गलत QR Code।");
+    return;
+  }
+
+  if (p[field]) {
+    scanMessage(`${p.name}: इस Boarding की Attendance पहले हो चुकी है।`);
     return;
   }
 
   try {
-    await updateDoc(doc(db, "bookings", bookingId), {
+    await updateDoc(doc(db, "bookings", id), {
       [field]: true,
       [stage === "OUTBOUND" ? "outboundScannedAt" : "returnScannedAt"]:
         new Date().toISOString()
     });
 
-    scanStatus(
-      `${passenger.name} की ${stage === "OUTBOUND" ? "जाते समय" : "वापसी"} Attendance सफल!`
-    );
-
+    scanMessage(`${p.name} की Attendance सफल हुई।`);
     await loadPassengers();
   } catch (error) {
     console.error(error);
-    scanStatus("Attendance सेव नहीं हुई: " + error.message);
+    scanMessage("Attendance सेव नहीं हुई: " + error.message);
   }
 }
 
-async function onScanSuccess(decodedText) {
-  if (processingScan) return;
-
-  processingScan = true;
+async function onScanSuccess(text) {
+  if (busy) return;
+  busy = true;
 
   try {
-    const data = JSON.parse(decodedText);
+    const data = JSON.parse(text);
 
-    if (data.tripId !== "SHYAM-2027" || !data.bookingId || !data.stage) {
-      throw new Error("अमान्य QR Code");
+    if (data.tripId !== "SHYAM-2027") {
+      throw new Error("यह QR इस यात्रा का नहीं है।");
     }
 
     await markAttendance(data.bookingId, data.stage);
   } catch (error) {
-    scanStatus("गलत QR Code: " + error.message);
+    scanMessage("QR पढ़ने में समस्या: " + error.message);
   }
 
-  setTimeout(() => {
-    processingScan = false;
-  }, 1800);
+  setTimeout(() => busy = false, 1800);
 }
 
 async function startScanner() {
@@ -269,10 +249,7 @@ async function startScanner() {
 
     await scanner.start(
       { facingMode: "environment" },
-      {
-        fps: 10,
-        qrbox: { width: 230, height: 230 }
-      },
+      { fps: 10, qrbox: { width: 230, height: 230 } },
       onScanSuccess,
       () => {}
     );
@@ -280,7 +257,7 @@ async function startScanner() {
     scannerRunning = true;
   } catch (error) {
     console.error(error);
-    scanStatus("कैमरा शुरू नहीं हुआ। Browser में Camera Permission दें।");
+    scanMessage("Camera शुरू नहीं हुआ। HTTPS और Camera Permission चेक करें।");
   }
 }
 
@@ -290,10 +267,57 @@ async function stopScanner() {
   try {
     await scanner.stop();
     await scanner.clear();
-  } catch (_) {}
+  } catch (error) {
+    console.warn(error);
+  }
 
   scannerRunning = false;
   scanner = null;
+}
+
+$("searchInput").addEventListener("input", renderManualResults);
+
+function renderManualResults() {
+  const area = $("manualResults");
+  area.replaceChildren();
+
+  const search = $("searchInput").value.trim().toLowerCase();
+
+  if (!search) return;
+
+  const matches = passengers.filter(p =>
+    (p.name || "").toLowerCase().includes(search) ||
+    (p.phone || "").includes(search)
+  ).slice(0, 30);
+
+  for (const p of matches) {
+    const card = document.createElement("div");
+    card.className = "manual-card";
+
+    const title = document.createElement("strong");
+    title.textContent = `${p.name} — ${p.phone}`;
+
+    const details = document.createElement("p");
+    details.textContent =
+      `बस: ${p.busNumber || "अभी नहीं"} | जाते समय: ${p.outboundBoarding ? "हाँ" : "नहीं"} | वापसी: ${p.returnBoarding ? "हाँ" : "नहीं"}`;
+
+    const outBtn = document.createElement("button");
+    outBtn.textContent = "जाते समय Attendance";
+    outBtn.disabled = !!p.outboundBoarding;
+    outBtn.addEventListener("click", () => markAttendance(p.id, "OUTBOUND"));
+
+    const returnBtn = document.createElement("button");
+    returnBtn.textContent = "वापसी Attendance";
+    returnBtn.disabled = !!p.returnBoarding;
+    returnBtn.addEventListener("click", () => markAttendance(p.id, "RETURN"));
+
+    card.append(title, details, outBtn, returnBtn);
+    area.appendChild(card);
+  }
+
+  if (!matches.length) {
+    area.textContent = "कोई यात्री नहीं मिला।";
+  }
 }
 
 $("exportBtn").addEventListener("click", () => {
@@ -308,20 +332,20 @@ $("exportBtn").addEventListener("click", () => {
     p.returnBoarding ? "Yes" : "No"
   ]);
 
-  const csv = [columns, ...rows]
-    .map(row => row.map(value =>
+  const csv = [columns, ...rows].map(row =>
+    row.map(value =>
       `"${String(value ?? "").replace(/"/g, '""')}"`
-    ).join(","))
-    .join("\n");
+    ).join(",")
+  ).join("\n");
 
   const blob = new Blob(["\uFEFF" + csv], {
-    type: "text/csv;charset=utf-8;"
+    type: "text/csv;charset=utf-8"
   });
 
   const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "Khatu_Yatra_2027_Passengers.csv";
-  a.click();
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "Khatu_Yatra_2027_Passengers.csv";
+  link.click();
   URL.revokeObjectURL(url);
 });
