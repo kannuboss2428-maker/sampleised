@@ -20,6 +20,7 @@ import {
 
 import {
   getAuth,
+  signInAnonymously,
   signInWithEmailAndPassword,
   onAuthStateChanged,
   signOut
@@ -52,6 +53,7 @@ export {
   ref,
   uploadBytes,
   getDownloadURL,
+  signInAnonymously,
   signInWithEmailAndPassword,
   onAuthStateChanged,
   signOut
