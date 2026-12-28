@@ -13,8 +13,8 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == "admin";
     }
 
-    match /admins/{userId} {
-      allow read: if signedIn() && request.auth.uid == userId;
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
       allow write: if false;
     }
 
@@ -31,9 +31,7 @@ service cloud.firestore {
           'pilgrimPhotos/' + request.auth.uid + '/.*'
         );
 
-      allow read: if isAdmin();
-      allow update: if isAdmin();
-      allow delete: if isAdmin();
+      allow read, update, delete: if isAdmin();
     }
   }
 }
