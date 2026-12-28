@@ -10,7 +10,7 @@ body {
 }
 
 header {
-  background: linear-gradient(120deg, #8b210c, #e87517);
+  background: linear-gradient(120deg, #81200c, #e87517);
   color: white;
   text-align: center;
   padding: 25px 12px;
@@ -18,7 +18,7 @@ header {
 
 .panel {
   background: white;
-  max-width: 1100px;
+  max-width: 1150px;
   margin: 20px auto;
   padding: 20px;
   border-radius: 12px;
@@ -48,15 +48,14 @@ button {
   background: #a52c0c;
   color: white;
   border: 0;
-  padding: 10px 15px;
+  padding: 10px 14px;
   border-radius: 7px;
   cursor: pointer;
-  margin: 5px 0;
+  margin: 4px;
 }
 
 button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+  opacity: .5;
 }
 
 .hidden {
@@ -67,7 +66,7 @@ button:disabled {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  max-width: 1100px;
+  max-width: 1150px;
   margin: 20px auto;
   padding: 0 15px;
 }
@@ -76,7 +75,7 @@ button:disabled {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
-  max-width: 1100px;
+  max-width: 1150px;
   margin: 20px auto;
   padding: 0 12px;
 }
@@ -89,15 +88,14 @@ button:disabled {
   box-shadow: 0 3px 12px #00000010;
 }
 
+.stat strong,
 .stat span {
   display: block;
-  color: #a52c0c;
-  font-size: 28px;
-  font-weight: bold;
 }
 
-.stat small {
-  display: block;
+.stat strong {
+  color: #a52c0c;
+  font-size: 28px;
 }
 
 .table-wrap {
@@ -109,7 +107,7 @@ button:disabled {
 table {
   border-collapse: collapse;
   width: 100%;
-  min-width: 850px;
+  min-width: 950px;
 }
 
 th,
@@ -131,6 +129,17 @@ td img {
   border-radius: 6px;
 }
 
+.manual-card {
+  border: 1px solid #ead9ca;
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 10px;
+}
+
+.manual-card button {
+  margin-top: 8px;
+}
+
 #reader {
   max-width: 450px;
   margin: 10px auto;
@@ -141,7 +150,7 @@ td img {
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 600px) {
+@media(max-width: 650px) {
   .stats {
     grid-template-columns: 1fr;
   }
