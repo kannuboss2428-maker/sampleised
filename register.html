@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>यात्रा रजिस्ट्रेशन</title>
+  <link rel="stylesheet" href="register.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+<header>
+  <a href="index.html">← Home पर वापस जाएँ</a>
+  <h1>यात्रा रजिस्ट्रेशन 2027</h1>
+  <p>जय श्री श्याम 🙏</p>
+</header>
+
+<main class="form-card">
+  <h2>यात्री की जानकारी</h2>
+  <p class="notice">यह अभी टेस्टिंग वेबसाइट है। OTP केवल Demo के लिए स्क्रीन पर दिखेगा।</p>
+
+  <form id="registrationForm">
+    <label for="bookingType">रजिस्ट्रेशन का प्रकार</label>
+    <select id="bookingType" required>
+      <option value="single">Single Person</option>
+      <option value="group">Group Booking</option>
+    </select>
+
+    <label for="names">यात्रियों के नाम</label>
+    <textarea id="names" rows="5" required
+      placeholder="हर यात्री का नाम अलग लाइन में लिखें"></textarea>
+    <small>Single में एक नाम लिखें। Group में हर सदस्य का नाम नई लाइन में लिखें।</small>
+
+    <label for="phone">मोबाइल नंबर</label>
+    <input id="phone" type="tel" maxlength="10"
+      inputmode="numeric" placeholder="10 अंकों का मोबाइल नंबर" required>
+
+    <label for="address">पूरा पता</label>
+    <textarea id="address" rows="3" required
+      placeholder="गाँव, शहर और पूरा पता"></textarea>
+
+    <label for="photo">ग्रुप/परिवार का फोटो</label>
+    <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" required>
+    <small>JPG, PNG या WEBP; अधिकतम 5 MB।</small>
+
+    <div class="captcha-box">
+      <label id="captchaQuestion" for="captchaAnswer">Captcha</label>
+      <div class="captcha-row">
+        <input id="captchaAnswer" type="number" placeholder="उत्तर लिखें" required>
+        <button type="button" id="refreshCaptcha">नया Captcha</button>
+      </div>
+    </div>
+
+    <button type="button" id="sendOtpBtn">Demo OTP दिखाएँ</button>
+
+    <div id="otpArea" class="hidden">
+      <p class="demo-code">आपका Demo OTP: <strong id="demoOtp"></strong></p>
+      <label for="otpInput">Demo OTP डालें</label>
+      <input id="otpInput" inputmode="numeric" maxlength="6" placeholder="6 अंकों का OTP">
+      <button type="submit" id="submitBtn">Verify और Registration पूरा करें</button>
+    </div>
+  </form>
+
+  <p id="status" role="status"></p>
+
+  <section id="result" class="hidden">
+    <h2>रजिस्ट्रेशन सफल!</h2>
+    <p id="resultMessage"></p>
+    <div id="qrResults"></div>
+    <button type="button" id="printBtn">QR Code प्रिंट करें</button>
+  </section>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
