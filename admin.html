@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yatra Admin Panel</title>
+  <link rel="stylesheet" href="admin.css">
+  <script src="https://unpkg.com/html5-qrcode"></script>
+</head>
+<body>
+
+<header>
+  <h1>खाटू श्याम यात्रा 2027</h1>
+  <p>Admin Dashboard</p>
+</header>
+
+<section id="loginSection" class="panel">
+  <h2>Admin Login</h2>
+  <form id="loginForm">
+    <label>Email</label>
+    <input id="adminEmail" type="email" required placeholder="Admin Email">
+
+    <label>Password</label>
+    <input id="adminPassword" type="password" required placeholder="Password">
+
+    <button type="submit">Login</button>
+  </form>
+  <p id="loginStatus"></p>
+</section>
+
+<main id="dashboard" class="hidden">
+  <div class="topbar">
+    <h2>Dashboard</h2>
+    <button id="logoutBtn">Logout</button>
+  </div>
+
+  <section class="stats">
+    <div class="stat">
+      <span id="totalCount">0</span>
+      <small>कुल यात्री</small>
+    </div>
+    <div class="stat">
+      <span id="outCount">0</span>
+      <small>जाते समय Boarding</small>
+    </div>
+    <div class="stat">
+      <span id="returnCount">0</span>
+      <small>वापसी Boarding</small>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>QR Scanner</h2>
+    <div id="reader"></div>
+    <p id="scanStatus"></p>
+  </section>
+
+  <section class="panel">
+    <h2>नाम से यात्री खोजें</h2>
+    <input id="searchInput" placeholder="यात्री का नाम या मोबाइल नंबर">
+  </section>
+
+  <section class="panel">
+    <h2>यात्रियों की सूची</h2>
+    <button id="exportBtn">CSV Download</button>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>नाम</th>
+            <th>मोबाइल</th>
+            <th>पता</th>
+            <th>बस</th>
+            <th>जाते समय</th>
+            <th>वापसी</th>
+            <th>फोटो</th>
+          </tr>
+        </thead>
+        <tbody id="passengerRows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="admin.js"></script>
+</body>
+</html>
