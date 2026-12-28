@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Yatra Admin Panel</title>
+  <title>यात्रा Admin Panel</title>
   <link rel="stylesheet" href="admin.css">
   <script src="https://unpkg.com/html5-qrcode"></script>
 </head>
@@ -18,11 +18,9 @@
   <h2>Admin Login</h2>
   <form id="loginForm">
     <label>Email</label>
-    <input id="adminEmail" type="email" required placeholder="Admin Email">
-
+    <input id="adminEmail" type="email" required>
     <label>Password</label>
-    <input id="adminPassword" type="password" required placeholder="Password">
-
+    <input id="adminPassword" type="password" required>
     <button type="submit">Login</button>
   </form>
   <p id="loginStatus"></p>
@@ -35,18 +33,9 @@
   </div>
 
   <section class="stats">
-    <div class="stat">
-      <span id="totalCount">0</span>
-      <small>कुल यात्री</small>
-    </div>
-    <div class="stat">
-      <span id="outCount">0</span>
-      <small>जाते समय Boarding</small>
-    </div>
-    <div class="stat">
-      <span id="returnCount">0</span>
-      <small>वापसी Boarding</small>
-    </div>
+    <div class="stat"><strong id="totalCount">0</strong><span>कुल यात्री</span></div>
+    <div class="stat"><strong id="outCount">0</strong><span>जाते समय Boarding</span></div>
+    <div class="stat"><strong id="returnCount">0</strong><span>वापसी Boarding</span></div>
   </section>
 
   <section class="panel">
@@ -56,8 +45,9 @@
   </section>
 
   <section class="panel">
-    <h2>नाम से यात्री खोजें</h2>
-    <input id="searchInput" placeholder="यात्री का नाम या मोबाइल नंबर">
+    <h2>नाम से Attendance</h2>
+    <input id="searchInput" placeholder="नाम या मोबाइल नंबर खोजें">
+    <div id="manualResults"></div>
   </section>
 
   <section class="panel">
@@ -67,13 +57,14 @@
       <table>
         <thead>
           <tr>
+            <th>फोटो</th>
             <th>नाम</th>
             <th>मोबाइल</th>
             <th>पता</th>
+            <th>Group ID</th>
             <th>बस</th>
             <th>जाते समय</th>
             <th>वापसी</th>
-            <th>फोटो</th>
           </tr>
         </thead>
         <tbody id="passengerRows"></tbody>
