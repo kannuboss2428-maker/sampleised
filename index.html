@@ -3,106 +3,63 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Khatu Shyam Ji Fagun Yatra 2027</title>
+  <title>खाटू श्याम जी फागुन यात्रा 2027</title>
   <link rel="stylesheet" href="style.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
 
 <header class="hero">
   <div class="hero-content">
-    <p class="tag">जय श्री श्याम</p>
-    <h1>खाटू श्याम जी फागुन यात्रा 2027</h1>
+    <div class="om">🙏 जय श्री श्याम 🙏</div>
+    <h1>श्री खाटू श्याम जी फागुन यात्रा 2027</h1>
     <p>माल की ढाणी, सांगानेर से खाटू धाम तक</p>
-    <p class="hero-small">पाँचवीं विशाल निःशुल्क यात्रा • 5 बसों की व्यवस्था</p>
-    <a href="#registration" class="main-btn">यात्रा के लिए रजिस्ट्रेशन करें</a>
+    <p class="hero-sub">पाँचवीं विशाल निःशुल्क यात्रा</p>
+    <a href="register.html" class="main-btn">यात्रा रजिस्ट्रेशन करें</a>
   </div>
 </header>
 
 <nav>
-  <a href="#about">यात्रा की जानकारी</a>
+  <a href="#about">यात्रा जानकारी</a>
   <a href="#facilities">सुविधाएँ</a>
-  <a href="#registration">रजिस्ट्रेशन</a>
+  <a href="register.html">रजिस्ट्रेशन</a>
   <a href="admin.html">Admin</a>
 </nav>
 
 <main>
   <section id="about" class="section">
-    <h2>यात्रा की जानकारी</h2>
+    <h2>हमारी यात्रा</h2>
     <p>
-      माल की ढाणी, सांगानेर से रींगस होते हुए श्री खाटू श्याम जी के दर्शन
-      के लिए निःशुल्क यात्रा आयोजित की जा रही है।
+      श्री खाटू श्याम जी के भक्तों के लिए माल की ढाणी, सांगानेर से
+      रींगस होते हुए खाटू धाम तक निःशुल्क यात्रा का आयोजन किया जा रहा है।
     </p>
-    <p>यात्रा में भोजन और पानी की निःशुल्क व्यवस्था रहेगी।</p>
+    <p>
+      यह हमारी पाँचवीं फागुन यात्रा है। इस यात्रा में पाँच बसों की
+      व्यवस्था की जाएगी।
+    </p>
   </section>
 
   <section id="facilities" class="section">
     <h2>यात्रियों के लिए सुविधाएँ</h2>
-    <div class="facility-grid">
-      <div class="facility">निःशुल्क बस यात्रा</div>
-      <div class="facility">निःशुल्क भोजन</div>
-      <div class="facility">पीने का पानी</div>
-      <div class="facility">QR Code से Boarding</div>
+    <div class="grid">
+      <div class="facility">🚌 पाँच बसों की व्यवस्था</div>
+      <div class="facility">🍛 निःशुल्क भोजन</div>
+      <div class="facility">💧 पीने का पानी</div>
+      <div class="facility">🙏 बाबा श्याम के दर्शन</div>
+      <div class="facility">📱 QR Boarding व्यवस्था</div>
     </div>
   </section>
 
-  <section id="registration" class="section">
-    <h2>यात्रा रजिस्ट्रेशन</h2>
-    <p class="notice">
-      मोबाइल नंबर पर OTP आएगा। OTP Verify होने के बाद ही रजिस्ट्रेशन पूरा होगा।
-    </p>
-
-    <form id="registrationForm">
-      <label>रजिस्ट्रेशन का प्रकार</label>
-      <select id="bookingType" required>
-        <option value="single">Single Person</option>
-        <option value="group">Group Booking</option>
-      </select>
-
-      <label>यात्रियों के नाम</label>
-      <textarea id="names" rows="4" required
-        placeholder="हर यात्री का नाम नई लाइन में लिखें"></textarea>
-      <small>Single में एक नाम और Group में हर सदस्य का नाम अलग लाइन में लिखें।</small>
-
-      <label>मोबाइल नंबर</label>
-      <input id="phone" type="tel" inputmode="numeric"
-        maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" required>
-
-      <label>पूरा पता</label>
-      <textarea id="address" rows="3" required
-        placeholder="अपना पूरा पता लिखें"></textarea>
-
-      <label>ग्रुप/परिवार का फोटो (एक फोटो)</label>
-      <input id="photo" type="file" accept="image/*" required>
-
-      <div id="recaptcha-container"></div>
-
-      <button type="button" id="sendOtpBtn">OTP भेजें</button>
-
-      <div id="otpArea" class="hidden">
-        <label>मोबाइल पर आया OTP</label>
-        <input id="otp" type="text" inputmode="numeric"
-          maxlength="6" placeholder="6 अंकों का OTP">
-        <button type="button" id="verifyOtpBtn">OTP Verify करें</button>
-      </div>
-
-      <p id="status" role="status"></p>
-    </form>
-
-    <div id="result" class="hidden">
-      <h2>रजिस्ट्रेशन सफल!</h2>
-      <p id="resultMessage"></p>
-      <div id="qrResults"></div>
-    </div>
+  <section class="section call-to-action">
+    <h2>बाबा के दर्शन के लिए तैयार हैं?</h2>
+    <p>अपना रजिस्ट्रेशन पूरा करें और यात्रा में शामिल हों।</p>
+    <a href="register.html" class="main-btn">अभी रजिस्ट्रेशन करें</a>
   </section>
 </main>
 
 <footer>
-  <h3>जय श्री श्याम 🙏</h3>
+  <h2>जय श्री श्याम 🙏</h2>
   <p>खाटू श्याम जी फागुन यात्रा 2027</p>
-  <a href="admin.html">Admin Login</a>
 </footer>
 
-<script type="module" src="app.js"></script>
 </body>
 </html>
